@@ -1,0 +1,23 @@
+{
+  "SL-C1-GDP": { "priority": "P0", "kind": "Slide bài giảng", "title": "Chương 1 – phần 1+2: GDP và phương pháp tính", "note": "Slide của Bộ môn Kinh tế học, Khoa Kinh tế phát triển, Trường ĐH Kinh tế – ĐHQGHN." },
+  "SL-C1-CPI": { "priority": "P0", "kind": "Slide bài giảng", "title": "Chương 1 – phần 3: Đo lường chi phí sinh hoạt", "note": "Bản dịch slide theo giáo trình Mankiw, Principles of Economics." },
+  "SL-C1-TN": { "priority": "P0", "kind": "Slide bài giảng", "title": "Chương 1 – phần 4: Thất nghiệp", "note": "Bản dịch slide theo giáo trình Mankiw." },
+  "SL-C2": { "priority": "P0", "kind": "Slide bài giảng", "title": "Chương 2 – Sản xuất và tăng trưởng", "note": "Bản dịch slide theo giáo trình Mankiw (8th ed.)." },
+  "SL-C3": { "priority": "P0", "kind": "Slide bài giảng", "title": "Chương 3 – Tiết kiệm, đầu tư và hệ thống tài chính", "note": "Bản dịch slide theo giáo trình Mankiw." },
+  "SL-C4": { "priority": "P0", "kind": "Slide bài giảng", "title": "Chương 4 – Hệ thống tiền tệ", "note": "" },
+  "SL-C5": { "priority": "P0", "kind": "Slide bài giảng", "title": "Chương 5 – Nền kinh tế mở: các khái niệm cơ bản", "note": "Bản dịch slide theo giáo trình Mankiw." },
+  "SL-C6": { "priority": "P0", "kind": "Slide bài giảng", "title": "Chương 6 – Mô hình tổng chi tiêu của Keynes (Mô hình số nhân.pptx)", "note": "Trích dẫn theo số slide." },
+  "SL-C7": { "priority": "P0", "kind": "Slide bài giảng", "title": "Chương 7 – Tổng cầu và tổng cung", "note": "" },
+  "SL-CS": { "priority": "P0", "kind": "Slide bài giảng", "title": "Ảnh hưởng của chính sách tiền tệ và chính sách tài khóa đối với tổng cầu (Cs tài khóa và tiền tệ.pptx)", "note": "Có hai bản gần trùng nhau trong thư mục; trích dẫn theo số slide." },
+  "BG-C1": { "priority": "P0", "kind": "Bài ghi trên lớp", "title": "Bài ghi Chương 1 – Tổng quan", "note": "Bài ghi cá nhân. Có một số lỗi công thức và phép tính, xem docs/DINH-CHINH.md." },
+  "BG-C2": { "priority": "P0", "kind": "Bài ghi trên lớp", "title": "Bài ghi Chương 2 – Sản xuất và tăng trưởng", "note": "" },
+  "BG-C3": { "priority": "P0", "kind": "Bài ghi trên lớp", "title": "Bài ghi Chương 3 – Tiết kiệm, đầu tư, hệ thống tài chính", "note": "Bài ghi chưa hoàn chỉnh." },
+  "BG-C4": { "priority": "P0", "kind": "Bài ghi trên lớp", "title": "Bài ghi Chương 4 – Hệ thống tiền tệ", "note": "" },
+  "BG-C5": { "priority": "P0", "kind": "Bài ghi trên lớp", "title": "Bài ghi Chương 5 – Nền kinh tế mở", "note": "Bài ghi chưa hoàn chỉnh." },
+  "BG-C6": { "priority": "P0", "kind": "Bài ghi trên lớp", "title": "Bài ghi Chương 6 – Mô hình số nhân Keynes", "note": "" },
+  "BG-C7": { "priority": "P0", "kind": "Bài ghi trên lớp", "title": "Bài ghi Chương 7 – Tổng cung, tổng cầu", "note": "" },
+  "GT-KTQD": { "priority": "P1", "kind": "Tóm tắt giáo trình", "title": "Lí thuyết cuối sách – Giáo trình Kinh tế vĩ mô (ĐH Kinh tế Quốc dân)", "note": "Tài liệu tham khảo, dùng để đối chiếu định nghĩa." },
+  "BT-NVC": { "priority": "P1", "kind": "Sách bài tập", "title": "Bài tập Nguyên lý Kinh tế vĩ mô – Nguyễn Văn Công (chủ biên), NXB Lao động, 2012", "note": "Bản quét có nhiều lỗi nhận dạng chữ; chỉ dùng để tham khảo dạng bài." },
+  "TK-FTU": { "priority": "P2", "kind": "Tài liệu ôn thi", "title": "Tổng hợp kiến thức Kinh tế vĩ mô (tài liệu ôn thi, ĐH Ngoại thương)", "note": "Tài liệu tham khảo ngoài chương trình." },
+  "BS": { "priority": "P3", "kind": "Biên soạn", "title": "Nội dung do ứng dụng biên soạn bổ sung", "note": "Chỉ dùng để giải thích thêm; không thay thế định nghĩa trong bài giảng." }
+}

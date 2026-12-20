@@ -1,0 +1,16 @@
+# Tài liệu gốc có bản quyền hoặc chứa thông tin cá nhân: không bao giờ đưa lên repo
+*.pdf
+*.pptx
+*.docx
+private/
+
+# Thư mục phát hành tạm của GitHub Actions
+_site/
+
+# Hệ điều hành, trình soạn thảo
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/
+node_modules/
+.env

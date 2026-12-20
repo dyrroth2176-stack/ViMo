@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ViMo – Kinh tế vĩ mô</title>
+  <meta name="description" content="Ứng dụng học Kinh tế học vĩ mô: bài học theo chương, tra cứu khái niệm, luyện tập, thẻ ghi nhớ và gia sư AI.">
+  <meta name="theme-color" content="#0f4c5c" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1a1f" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ViMo">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="back" class="btn-icon" aria-label="Quay lại" hidden>‹</button>
+    <span id="title" class="topbar-title">ViMo</span>
+    <a href="#/tra-cuu" class="btn-icon" aria-label="Tra cứu">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </a>
+  </header>
+
+  <div id="update" class="update" hidden role="status">
+    <span>Đã có phiên bản mới của ứng dụng.</span>
+    <button id="updateBtn" class="btn btn-small">Cập nhật</button>
+  </div>
+
+  <main id="view" class="view" tabindex="-1">
+    <div class="page center"><p class="muted">Đang tải kho kiến thức…</p></div>
+  </main>
+
+  <div id="sheet" class="sheet" hidden></div>
+  <div id="toast" class="toast" hidden role="status"></div>
+
+  <nav class="tabbar" aria-label="Điều hướng chính">
+    <a href="#/" data-tab="hoc">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Học</span></a>
+    <a href="#/tra-cuu" data-tab="tra-cuu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 8.5l2 6M15 8.5l-2 6M9.5 7h5" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Tra cứu</span></a>
+    <a href="#/on-luyen" data-tab="on-luyen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Ôn luyện</span></a>
+    <a href="#/gia-su" data-tab="gia-su">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Gia sư</span></a>
+    <a href="#/ca-nhan" data-tab="ca-nhan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Cá nhân</span></a>
+  </nav>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
