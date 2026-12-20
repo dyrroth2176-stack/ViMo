@@ -14,7 +14,14 @@
 | B. Máy chủ trung gian (proxy) | Cloudflare Worker / Vercel Function giữ key ở biến môi trường, ứng dụng gọi qua proxy | Người dùng không cần key; kiểm soát hạn mức, ghi nhật ký | Phải viết và vận hành proxy; cần xác thực người dùng để tránh bị lạm dụng | Chia sẻ cho cả lớp |
 | C. Nền tảng có sẵn (Claude Projects, NotebookLM) | Tải tài liệu lên nền tảng | Không cần lập trình | Không gắn với tiến độ, bài tập, đồ thị tri thức trong ứng dụng | Dùng song song, không thay thế |
 
-**Lựa chọn hiện tại: A.** Kiến trúc cho phép chuyển sang B bằng cách thay hàm khởi tạo client trong `js/tutor.js` (trỏ `baseURL` tới proxy, bỏ key ở client).
+**Lựa chọn hiện tại: A, với hai nhà cung cấp** chọn trong Cá nhân → Cài đặt:
+
+| Nhà cung cấp | Model mặc định | Lấy key | Chi phí |
+|---|---|---|---|
+| **Gemini (Google)** | `gemini-3.5-flash-lite` (có thể đổi; nút *Kiểm tra key* liệt kê các model key được dùng) | https://aistudio.google.com/apikey | Có gói miễn phí, giới hạn số lượt mỗi phút/ngày. Nội dung gửi qua gói miễn phí có thể được Google dùng để cải thiện sản phẩm |
+| **Claude (Anthropic)** | `claude-opus-5-5` | https://platform.claude.com/settings/keys | Trả theo lượng dùng |
+
+Gemini được gọi bằng REST (`streamGenerateContent?alt=sse`, header `x-goog-api-key`), không cần thư viện. Hai nhà cung cấp dùng chung bước truy xuất, chỉ dẫn hệ thống và kiểm chứng liên kết. Kiến trúc cho phép chuyển sang B bằng cách thay hàm khởi tạo client trong `js/tutor.js` (trỏ `baseURL` tới proxy, bỏ key ở client).
 
 ## Chi tiết triển khai (phương án A)
 

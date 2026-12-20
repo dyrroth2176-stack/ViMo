@@ -2,7 +2,7 @@
 import { renderMarkdown, esc } from "./md.js";
 import { createIndex, fold } from "./search.js";
 import { store, today } from "./store.js";
-import { ask, MODELS, verifyAnswer } from "./tutor.js";
+import { ask, MODELS, verifyAnswer, PROVIDERS, GEMINI_DEFAULT, listGeminiModels } from "./tutor.js";
 
 const REPO = "dyrroth2176-stack/ViMo";
 const STATUS = {
@@ -465,7 +465,7 @@ function viewTutor(params) {
         ${store.chats().some((c) => c.id === chat.id) ? `<button class="btn-icon" id="delChat" title="Xóa cuộc trò chuyện" aria-label="Xóa cuộc trò chuyện">✕</button>` : ""}
       </div>
       ${!hasKey ? `<section class="box box-warn"><div class="box-label">Cần API key để dùng gia sư</div>
-        <p>Gia sư dùng Claude API. Bạn tạo API key tại Claude Console (platform.claude.com → API Keys), sau đó nhập vào <a href="#/ca-nhan">Cá nhân → Cài đặt</a>. Key chỉ lưu trên thiết bị này.</p>
+        <p>Gia sư dùng Claude API hoặc Gemini API (Gemini có gói miễn phí). Tạo key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> (Gemini) hoặc <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console</a>, sau đó nhập vào <a href="#/ca-nhan">Cá nhân → Cài đặt</a>. Key chỉ lưu trên thiết bị này.</p>
         <p class="muted small">Các phần Học, Tra cứu, Ôn luyện không cần API key và dùng được khi không có mạng.</p></section>` : ""}
       ${focusId && kb.byId.has(focusId) ? `<p class="focus">Đang hỏi về: ${conceptLink(focusId)}</p>` : ""}
       <div id="log" class="log" aria-live="polite"></div>
@@ -515,16 +515,15 @@ function viewTutor(params) {
       // Lịch sử gửi lại: câu hỏi kèm ngữ cảnh đã dùng, và các khối gốc của câu trả lời.
       const hist = [];
       for (const m of chat.messages.slice(0, -1)) {
-        if (m.role === "user") hist.push({ role: "user", content: m.sent || m.text });
-        else if (m.blocks) hist.push({ role: "assistant", content: m.blocks });
-        else hist.pop();
+        if (m.role === "user") hist.push({ role: "user", text: m.sent || m.text });
+        else hist.push({ role: "assistant", text: m.text, blocks: m.provider === "gemini" ? null : m.blocks });
       }
       const res = await ask({
         kb, history: hist, question: q, focusId,
         onText: (t) => { acc += t; holder.querySelector(".prose").innerHTML = renderMarkdown(acc, { link: tutorLink }); },
       });
       chat.messages[chat.messages.length - 1].sent = res.userContent;
-      chat.messages.push({ role: "assistant", text: res.text, blocks: res.blocks, refs: res.contextIds, check: verifyAnswer(res.text, res.contextIds, kb) });
+      chat.messages.push({ role: "assistant", provider: res.provider, text: res.text, blocks: res.blocks, refs: res.contextIds, check: verifyAnswer(res.text, res.contextIds, kb) });
       chat.at = today();
       store.saveChat(chat);
       if (!params.get("c")) window.history.replaceState(null, "", `#/gia-su?c=${chat.id}`);
@@ -567,12 +566,19 @@ function viewMe() {
           <select id="theme"><option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select></label>
         <label>Cỡ chữ
           <select id="font"><option value="0.9">Nhỏ</option><option value="1">Vừa</option><option value="1.12">Lớn</option><option value="1.25">Rất lớn</option></select></label>
-        <label>Model cho gia sư AI
-          <select id="model">${MODELS.map((m) => `<option value="${m.id}">${m.name} – ${m.note}</option>`).join("")}</select></label>
-        <label>Claude API key
-          <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="${store.apiKey() ? "Đã lưu (nhập để thay)" : "sk-ant-…"}"></label>
-        <div class="actions"><button class="btn" id="saveKey">Lưu key</button>${store.apiKey() ? `<button class="btn btn-ghost" id="delKey">Xóa key</button>` : ""}</div>
-        <p class="muted small">Key chỉ lưu trong trình duyệt của thiết bị này và được gửi trực tiếp tới máy chủ Anthropic khi bạn hỏi gia sư. Không chia sẻ thiết bị đang lưu key. Chi phí gọi API tính vào tài khoản Claude Console của bạn; nên đặt hạn mức chi tiêu trong Console.</p>
+        <label>Nhà cung cấp AI cho gia sư
+          <select id="provider">${Object.entries(PROVIDERS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("")}</select></label>
+        ${s.provider === "gemini"
+          ? `<label>Model Gemini
+              <input id="gmodel" list="gmodels" value="${esc(s.geminiModel || GEMINI_DEFAULT)}" spellcheck="false"><datalist id="gmodels"></datalist></label>`
+          : `<label>Model Claude
+              <select id="model">${MODELS.map((m) => `<option value="${m.id}">${m.name} – ${m.note}</option>`).join("")}</select></label>`}
+        <label>${s.provider === "gemini" ? "Gemini" : "Claude"} API key
+          <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="${store.apiKey() ? "Đã lưu (nhập để thay)" : PROVIDERS[s.provider].keyHint}"></label>
+        <div class="actions"><button class="btn" id="saveKey">Lưu key</button>${store.apiKey() ? `<button class="btn btn-ghost" id="delKey">Xóa key</button>` : ""}${s.provider === "gemini" && store.apiKey() ? `<button class="btn btn-ghost" id="testKey">Kiểm tra key</button>` : ""}</div>
+        <p class="small" id="keyStatus"></p>
+        <p class="muted small">Lấy key tại <a href="${PROVIDERS[s.provider].keyUrl}" target="_blank" rel="noopener">${PROVIDERS[s.provider].keyUrl.replace("https://", "")}</a>. Key chỉ lưu trong trình duyệt của thiết bị này và chỉ được gửi tới máy chủ của ${s.provider === "gemini" ? "Google" : "Anthropic"} khi bạn hỏi gia sư. Không chia sẻ thiết bị đang lưu key.
+        ${s.provider === "gemini" ? "Gói miễn phí của Gemini giới hạn số lượt mỗi phút và mỗi ngày; Google có thể dùng nội dung gửi qua gói miễn phí để cải thiện sản phẩm, vì vậy không nhập thông tin cá nhân vào câu hỏi." : "Chi phí tính vào tài khoản Claude Console; nên đặt hạn mức chi tiêu."}</p>
       </div>
 
       <h2>Dữ liệu</h2>
@@ -590,14 +596,28 @@ function viewMe() {
       </ul>
       <p class="muted small">Phiên bản dữ liệu ${kb.version} · biên dịch ${kb.builtAt} · ${kb.concepts.length} khái niệm · ${kb.exercises.length} bài tập. <button class="linklike" id="checkUpdate">Kiểm tra cập nhật</button></p>
     </div>`;
-  $("#theme").value = s.theme; $("#font").value = String(s.font); $("#model").value = s.model;
+  $("#theme").value = s.theme; $("#font").value = String(s.font); $("#provider").value = s.provider;
+  if ($("#model")) { $("#model").value = s.model; $("#model").onchange = (e) => { store.setSetting("model", e.target.value); toast("Đã đổi model."); }; }
+  if ($("#gmodel")) $("#gmodel").onchange = (e) => { store.setSetting("geminiModel", e.target.value.trim() || GEMINI_DEFAULT); toast("Đã đổi model Gemini."); };
+  $("#provider").onchange = (e) => { store.setSetting("provider", e.target.value); viewMe(); };
+  const tk = $("#testKey");
+  if (tk) tk.onclick = async () => {
+    const st2 = $("#keyStatus");
+    st2.textContent = "Đang kiểm tra…";
+    try {
+      const models = await listGeminiModels(store.apiKey());
+      $("#gmodels").innerHTML = models.map((m) => `<option value="${esc(m)}">`).join("");
+      const cur = store.settings().geminiModel || GEMINI_DEFAULT;
+      st2.textContent = `Key hợp lệ. ${models.length} model dùng được.` + (models.includes(cur) ? ` Model "${cur}" có sẵn.` : ` Chưa thấy "${cur}" trong danh sách; chạm ô Model để chọn model khác.`);
+    } catch (err) { st2.textContent = err.message; }
+  };
   $("#theme").onchange = (e) => { store.setSetting("theme", e.target.value); applySettings(); };
   $("#font").onchange = (e) => { store.setSetting("font", Number(e.target.value)); applySettings(); };
-  $("#model").onchange = (e) => { store.setSetting("model", e.target.value); toast("Đã đổi model."); };
   $("#saveKey").onclick = () => {
     const v = $("#key").value.trim();
     if (!v) return toast("Chưa nhập key.");
-    if (!/^sk-ant-/.test(v)) return toast("Key của Claude API thường bắt đầu bằng sk-ant-.");
+    const pv = PROVIDERS[store.settings().provider];
+    if (!pv.keyRe.test(v)) return toast(`Key ${store.settings().provider === "gemini" ? "Gemini thường bắt đầu bằng AIza" : "Claude thường bắt đầu bằng sk-ant-"}.`);
     store.setApiKey(v); $("#key").value = ""; toast("Đã lưu API key trên thiết bị."); viewMe();
   };
   const dk = $("#delKey"); if (dk) dk.onclick = () => { store.setApiKey(""); toast("Đã xóa API key."); viewMe(); };

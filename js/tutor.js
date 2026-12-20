@@ -77,34 +77,92 @@ function friendlyError(e) {
   return "Có lỗi khi gọi API: " + msg;
 }
 
-/**
- * Gửi một lượt hỏi. history: [{ role, content }] — content của assistant là mảng khối gốc
- * do API trả về, được gửi lại nguyên vẹn ở lượt sau (yêu cầu của các model thế hệ mới).
- * @returns {Promise<{ blocks, text, contextIds, stop }>}
- */
-export async function ask({ kb, history, question, focusId, onText, mode = "tutor", extraContext = "" }) {
-  const apiKey = store.apiKey();
-  if (!apiKey) throw new Error("Chưa có API key. Vào Cá nhân → Cài đặt để nhập API key.");
-  const model = store.settings().model || MODELS[0].id;
+const GRADE_TASK = "\n\nNHIỆM VỤ HIỆN TẠI: chấm bài tự luận theo thang điểm được cung cấp. Với từng ý trong thang điểm, nêu Đạt / Chưa đạt và lý do ngắn gọn; cộng điểm; cuối cùng liệt kê từ khóa còn thiếu và gợi ý cách viết lại.";
 
-  const items = retrieve(kb, question, focusId);
-  const contextIds = items.map((c) => c.id);
-  const userContent =
-    `<kho_kien_thuc>\n${contextBlock(items, kb)}\n</kho_kien_thuc>\n` +
-    (extraContext ? `\n${extraContext}\n` : "") +
-    `\n<cau_hoi>\n${question}\n</cau_hoi>`;
+export const PROVIDERS = {
+  claude: { name: "Claude (Anthropic)", keyHint: "sk-ant-…", keyRe: /^sk-ant-/, keyUrl: "https://platform.claude.com/settings/keys" },
+  gemini: { name: "Gemini (Google) – có gói miễn phí", keyHint: "AIza…", keyRe: /^AIza/, keyUrl: "https://aistudio.google.com/apikey" },
+};
+export const GEMINI_DEFAULT = "gemini-3.5-flash-lite";
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
-  const system = await getSystemPrompt();
+/** Lấy danh sách model Gemini mà key được phép dùng (để kiểm tra key và chọn model). */
+export async function listGeminiModels(apiKey) {
+  const res = await fetch(`${GEMINI_BASE}/models?pageSize=200`, { headers: { "x-goog-api-key": apiKey } });
+  if (!res.ok) throw new Error(geminiError(res.status, await res.text()));
+  const data = await res.json();
+  return (data.models || [])
+    .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini/.test(m.name))
+    .map((m) => m.name.replace(/^models\//, ""));
+}
+
+function geminiError(status, body) {
+  if (status === 400 && /API key not valid|API_KEY_INVALID/i.test(body)) return "API key Gemini không hợp lệ. Kiểm tra lại trong Cá nhân → Cài đặt.";
+  if (status === 400 && /location is not supported/i.test(body)) return "Gemini API chưa hỗ trợ khu vực của bạn.";
+  if (status === 403) return "Key Gemini không có quyền dùng API này (kiểm tra key tạo tại Google AI Studio).";
+  if (status === 404) return "Không tìm thấy model Gemini này. Vào Cài đặt → Kiểm tra key để chọn model có sẵn.";
+  if (status === 429) return "Đã chạm giới hạn của gói miễn phí Gemini (số lượt mỗi phút hoặc mỗi ngày). Thử lại sau ít phút hoặc ngày mai.";
+  if (status === 503 || status === 500) return "Máy chủ Gemini đang quá tải. Vui lòng thử lại sau.";
+  const m = body.match(/"message":\s*"([^"]+)"/);
+  return `Có lỗi khi gọi Gemini (${status}): ${m ? m[1] : body.slice(0, 200)}`;
+}
+
+/** Gọi Gemini bằng REST, nhận phản hồi dạng luồng (SSE). */
+async function askGemini({ apiKey, model, system, history, userContent, onText }) {
+  const contents = [
+    ...history.map((h) => ({ role: h.role === "assistant" ? "model" : "user", parts: [{ text: h.text }] })),
+    { role: "user", parts: [{ text: userContent }] },
+  ];
+  let res;
+  try {
+    res = await fetch(`${GEMINI_BASE}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { maxOutputTokens: 8192 } }),
+    });
+  } catch (e) {
+    throw new Error(friendlyError(e));
+  }
+  if (!res.ok) throw new Error(geminiError(res.status, await res.text()));
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "", text = "", finish = null, blocked = null;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (!line.startsWith("data:")) continue;
+      let chunk;
+      try { chunk = JSON.parse(line.slice(5)); } catch { continue; }
+      if (chunk.promptFeedback?.blockReason) blocked = chunk.promptFeedback.blockReason;
+      const cand = chunk.candidates?.[0];
+      if (cand?.finishReason) finish = cand.finishReason;
+      const piece = (cand?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("");
+      if (piece) { text += piece; onText && onText(piece); }
+    }
+  }
+  if (!text && (blocked || finish === "SAFETY")) text = "Yêu cầu này không được hệ thống xử lý. Hãy diễn đạt lại câu hỏi theo nội dung môn học.";
+  return { text, stop: finish };
+}
+
+/** Gọi Claude bằng SDK chính thức, streaming. */
+async function askClaude({ apiKey, model, system, history, userContent, onText }) {
   let sdk;
   try { sdk = await loadSdk(); } catch (e) { throw new Error(friendlyError(e)); }
   const Anthropic = sdk.default || sdk.Anthropic;
   const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
-
+  // Lượt trước: gửi lại nguyên vẹn các khối gốc của câu trả lời (yêu cầu của các model thế hệ mới).
+  const messages = history.map((h) => (h.role === "assistant" ? { role: "assistant", content: h.blocks || h.text } : { role: "user", content: h.content || h.text }));
   const params = {
     model,
     max_tokens: 8000,
-    system: mode === "grade" ? system + "\n\nNHIỆM VỤ HIỆN TẠI: chấm bài tự luận theo thang điểm được cung cấp. Với từng ý trong thang điểm, nêu Đạt / Chưa đạt và lý do ngắn gọn; cộng điểm; cuối cùng liệt kê từ khóa còn thiếu và gợi ý cách viết lại." : system,
-    messages: [...history, { role: "user", content: userContent }],
+    system,
+    messages: [...messages, { role: "user", content: userContent }],
     output_config: { effort: "medium" },
     cache_control: { type: "ephemeral" },
   };
@@ -112,7 +170,6 @@ export async function ask({ kb, history, question, focusId, onText, mode = "tuto
     params.betas = ["server-side-fallback-2026-07-01"];
     params.fallbacks = "default";
   }
-
   try {
     const stream = client.beta.messages.stream(params);
     stream.on("text", (t) => onText && onText(t));
@@ -121,11 +178,34 @@ export async function ask({ kb, history, question, focusId, onText, mode = "tuto
     return {
       blocks: final.content,
       text: final.stop_reason === "refusal" && !text ? "Yêu cầu này không được hệ thống xử lý. Hãy diễn đạt lại câu hỏi theo nội dung môn học." : text,
-      contextIds,
       stop: final.stop_reason,
-      userContent,
     };
   } catch (e) {
     throw new Error(friendlyError(e));
   }
+}
+
+/**
+ * Gửi một lượt hỏi tới nhà cung cấp đang chọn trong Cài đặt.
+ * history: [{ role: "user"|"assistant", text, content?, blocks? }]
+ * @returns {Promise<{ blocks?, text, contextIds, stop, userContent, provider }>}
+ */
+export async function ask({ kb, history, question, focusId, onText, mode = "tutor", extraContext = "" }) {
+  const s = store.settings();
+  const provider = s.provider === "gemini" ? "gemini" : "claude";
+  const apiKey = store.apiKey(provider);
+  if (!apiKey) throw new Error("Chưa có API key. Vào Cá nhân → Cài đặt để nhập API key.");
+
+  const items = retrieve(kb, question, focusId);
+  const contextIds = items.map((c) => c.id);
+  const userContent =
+    `<kho_kien_thuc>\n${contextBlock(items, kb)}\n</kho_kien_thuc>\n` +
+    (extraContext ? `\n${extraContext}\n` : "") +
+    `\n<cau_hoi>\n${question}\n</cau_hoi>`;
+  const system = (await getSystemPrompt()) + (mode === "grade" ? GRADE_TASK : "");
+
+  const res = provider === "gemini"
+    ? await askGemini({ apiKey, model: s.geminiModel || GEMINI_DEFAULT, system, history, userContent, onText })
+    : await askClaude({ apiKey, model: s.model || MODELS[0].id, system, history, userContent, onText });
+  return { ...res, contextIds, userContent, provider };
 }

@@ -1,15 +1,15 @@
 // Lưu trữ cục bộ trên thiết bị: tiến độ, kết quả luyện tập, thẻ ghi nhớ, hội thoại, cài đặt.
-// Không có dữ liệu nào được gửi đi, trừ nội dung hỏi gia sư AI (gửi tới Anthropic khi người dùng bấm Gửi).
+// Không có dữ liệu nào được gửi đi, trừ nội dung hỏi gia sư AI (gửi tới Anthropic hoặc Google khi người dùng bấm Gửi).
 
 const KEY = "vimo.v1";
-const KEY_API = "vimo.apikey";
+const KEY_API = { claude: "vimo.apikey", gemini: "vimo.apikey.gemini" };
 
 const empty = () => ({
   progress: {},      // conceptId -> { seen: ngày, understood: bool }
   quiz: {},          // exerciseId -> { ok: bool, at: ngày, tries: số lần }
   cards: {},         // conceptId -> { box: 0..5, due: ngày (yyyy-mm-dd) }
   chats: [],         // [{ id, title, at, messages: [{ role, content, text, refs }] }]
-  settings: { model: "claude-opus-5-5", theme: "auto", font: 1 },
+  settings: { provider: "claude", model: "claude-opus-5-5", geminiModel: "gemini-3.5-flash-lite", theme: "auto", font: 1 },
   streak: { last: null, days: 0 },
 });
 
@@ -41,8 +41,12 @@ export const store = {
   settings: () => state.settings,
   setSetting(k, v) { state.settings[k] = v; save(); },
 
-  apiKey: () => localStorage.getItem(KEY_API) || "",
-  setApiKey(v) { v ? localStorage.setItem(KEY_API, v.trim()) : localStorage.removeItem(KEY_API); },
+  // Mỗi nhà cung cấp một key riêng; mặc định lấy key của nhà cung cấp đang chọn.
+  apiKey: (provider = state.settings.provider) => localStorage.getItem(KEY_API[provider] || KEY_API.claude) || "",
+  setApiKey(v, provider = state.settings.provider) {
+    const k = KEY_API[provider] || KEY_API.claude;
+    v ? localStorage.setItem(k, v.trim()) : localStorage.removeItem(k);
+  },
 
   markSeen(id) {
     const p = state.progress[id] || {};

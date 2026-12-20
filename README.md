@@ -15,7 +15,9 @@ Phần học, tra cứu và ôn luyện **không cần mạng** sau lần mở �
 
 1. Mở địa chỉ GitHub Pages của repo (Settings → Pages hiển thị đường dẫn), ví dụ `https://<tên-tài-khoản>.github.io/ViMo/`.
 2. **Android (Chrome):** menu ⋮ → *Cài đặt ứng dụng*. **iPhone (Safari):** nút Chia sẻ → *Thêm vào MH chính*.
-3. Muốn dùng gia sư AI: tạo API key tại [Claude Console](https://platform.claude.com) → API Keys, rồi nhập vào **Cá nhân → Cài đặt**. Key chỉ lưu trên thiết bị. Nên đặt hạn mức chi tiêu trong Console.
+3. Muốn dùng gia sư AI: vào **Cá nhân → Cài đặt**, chọn nhà cung cấp và nhập key. Key chỉ lưu trên thiết bị.
+   - **Gemini (miễn phí):** tạo key tại [Google AI Studio](https://aistudio.google.com/apikey); model mặc định `gemini-3.5-flash-lite`.
+   - **Claude:** tạo key tại [Claude Console](https://platform.claude.com/settings/keys); nên đặt hạn mức chi tiêu.
 
 ## Cấu trúc thư mục
 

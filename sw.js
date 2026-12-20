@@ -1,6 +1,6 @@
 // Service worker: học ngoại tuyến và cập nhật phiên bản.
 // VERSION được script build tự cập nhật mỗi khi nội dung thay đổi, nhờ đó điện thoại nhận bản mới.
-const VERSION = "df98621be4";
+const VERSION = "d48319c3a5";
 const CACHE = `vimo-${VERSION}`;
 const CDN_CACHE = "vimo-cdn";
 const SHELL = [
@@ -41,7 +41,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   // Không can thiệp vào lời gọi API Claude.
-  if (url.hostname.endsWith("anthropic.com")) return;
+  if (url.hostname.endsWith("anthropic.com") || url.hostname.endsWith("googleapis.com")) return;
 
   // Thư viện tải từ CDN (SDK của gia sư): lưu lại để lần sau tải nhanh.
   if (url.hostname === "esm.sh") {
