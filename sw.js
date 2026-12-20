@@ -1,6 +1,6 @@
 // Service worker: học ngoại tuyến và cập nhật phiên bản.
 // VERSION được script build tự cập nhật mỗi khi nội dung thay đổi, nhờ đó điện thoại nhận bản mới.
-const VERSION = "7379b0f97c";
+const VERSION = "2bb2b5e41a";
 const CACHE = `vimo-${VERSION}`;
 const CDN_CACHE = "vimo-cdn";
 const SHELL = [

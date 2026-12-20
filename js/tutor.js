@@ -77,6 +77,11 @@ function friendlyError(e) {
   return "Có lỗi khi gọi API: " + msg;
 }
 
+const SCOPE = {
+  mo: "<pham_vi>\nNgười học được hỏi cả những câu ngoài môn Kinh tế vĩ mô (kiến thức chung, môn học khác, kỹ năng học tập). Với câu hỏi ngoài môn: trả lời chính xác, khách quan, ngắn gọn; mở đầu bằng \"Ngoài môn học:\"; không dẫn liên kết [[id]] nếu không liên quan; không bịa đặt, nếu không chắc thì nói rõ. Nếu có thể, gợi ý mối liên hệ với kinh tế học vĩ mô.\n</pham_vi>",
+  mon: "<pham_vi>\nChỉ trả lời nội dung môn Kinh tế vĩ mô. Câu hỏi ngoài môn: từ chối ngắn gọn và gợi ý quay lại nội dung môn học.\n</pham_vi>",
+};
+
 const GRADE_TASK = "\n\nNHIỆM VỤ HIỆN TẠI: chấm bài tự luận theo thang điểm được cung cấp. Với từng ý trong thang điểm, nêu Đạt / Chưa đạt và lý do ngắn gọn; cộng điểm; cuối cùng liệt kê từ khóa còn thiếu và gợi ý cách viết lại.";
 
 export const PROVIDERS = {
@@ -203,7 +208,7 @@ export async function ask({ kb, history, question, focusId, onText, mode = "tuto
     `<kho_kien_thuc>\n${contextBlock(items, kb)}\n</kho_kien_thuc>\n` +
     (extraContext ? `\n${extraContext}\n` : "") +
     `\n<cau_hoi>\n${question}\n</cau_hoi>`;
-  const system = (await getSystemPrompt()) + (mode === "grade" ? GRADE_TASK : "");
+  const system = (await getSystemPrompt()) + "\n\n" + (SCOPE[s.scope] || SCOPE.mo) + (mode === "grade" ? GRADE_TASK : "");
 
   const res = provider === "gemini"
     ? await askGemini({ apiKey, model: s.geminiModel || GEMINI_DEFAULT, system, history, userContent, onText })

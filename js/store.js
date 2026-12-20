@@ -9,7 +9,7 @@ const empty = () => ({
   quiz: {},          // exerciseId -> { ok: bool, at: ngày, tries: số lần }
   cards: {},         // conceptId -> { box: 0..5, due: ngày (yyyy-mm-dd) }
   chats: [],         // [{ id, title, at, messages: [{ role, content, text, refs }] }]
-  settings: { provider: "claude", model: "claude-opus-5-5", geminiModel: "gemini-3.5-flash-lite", theme: "auto", font: 1 },
+  settings: { provider: "claude", model: "claude-opus-5-5", geminiModel: "gemini-3.5-flash-lite", scope: "mo", theme: "auto", font: 1 },
   streak: { last: null, days: 0 },
 });
 

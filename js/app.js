@@ -566,6 +566,8 @@ function viewMe() {
           <select id="theme"><option value="auto">Theo thiết bị</option><option value="light">Sáng</option><option value="dark">Tối</option></select></label>
         <label>Cỡ chữ
           <select id="font"><option value="0.9">Nhỏ</option><option value="1">Vừa</option><option value="1.12">Lớn</option><option value="1.25">Rất lớn</option></select></label>
+        <label>Phạm vi trả lời của gia sư
+          <select id="scope"><option value="mo">Mọi câu hỏi (ưu tiên môn học)</option><option value="mon">Chỉ môn Kinh tế vĩ mô</option></select></label>
         <label>Nhà cung cấp AI cho gia sư
           <select id="provider">${Object.entries(PROVIDERS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("")}</select></label>
         ${s.provider === "gemini"
@@ -596,7 +598,8 @@ function viewMe() {
       </ul>
       <p class="muted small">Phiên bản dữ liệu ${kb.version} · biên dịch ${kb.builtAt} · ${kb.concepts.length} khái niệm · ${kb.exercises.length} bài tập. <button class="linklike" id="checkUpdate">Kiểm tra cập nhật</button></p>
     </div>`;
-  $("#theme").value = s.theme; $("#font").value = String(s.font); $("#provider").value = s.provider;
+  $("#theme").value = s.theme; $("#font").value = String(s.font); $("#provider").value = s.provider; $("#scope").value = s.scope || "mo";
+  $("#scope").onchange = (e) => { store.setSetting("scope", e.target.value); toast("Đã đổi phạm vi trả lời."); };
   if ($("#model")) { $("#model").value = s.model; $("#model").onchange = (e) => { store.setSetting("model", e.target.value); toast("Đã đổi model."); }; }
   if ($("#gmodel")) $("#gmodel").onchange = (e) => { store.setSetting("geminiModel", e.target.value.trim() || GEMINI_DEFAULT); toast("Đã đổi model Gemini."); };
   $("#provider").onchange = (e) => { store.setSetting("provider", e.target.value); viewMe(); };
