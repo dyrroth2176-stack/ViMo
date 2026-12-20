@@ -25,10 +25,13 @@ Ngày lập: 20/12/2026.
 7. **Xây dựng:** HTML/CSS/JS thuần, không bước build phía giao diện; script Node kiểm tra và biên dịch kho kiến thức.
 8. **Kiểm thử trên trình duyệt** (khung điện thoại 375 × 812, sáng và tối): trang chủ, chương, khái niệm, xem nhanh liên kết, tra cứu không dấu, làm bài trắc nghiệm, đính chính, gia sư (giao diện khi chưa có key), cài đặt; service worker cài đặt và lưu đệm 14 tệp; SDK Claude tải được trong trình duyệt. Sửa lỗi hiển thị dấu tiếng Việt do phông Georgia.
 
+**Triển khai thật:** GitHub Actions chạy đạt (kiểm tra → biên dịch → triển khai); trang https://dyrroth2176-stack.github.io/ViMo/ mở được, hiển thị đúng dữ liệu, không lỗi giao diện.
+
 ## 3. Chưa kiểm chứng
 
 - **Gia sư AI chưa được gọi thật** vì cần API key của người dùng. Thư viện tải được và cấu hình yêu cầu đúng theo tài liệu, nhưng câu trả lời thực tế cần thử sau khi nhập key.
 - Chưa thử cài đặt trên điện thoại thật (Android, iPhone).
+- Trên bản triển khai, trình duyệt kiểm thử tích hợp không đăng ký được service worker (lỗi khi tải script, dù tệp `sw.js` trả về mã 200); trên máy chủ cục bộ thì đăng ký thành công. Nhiều khả năng do giới hạn của trình duyệt kiểm thử, nhưng **cần xác nhận trên điện thoại thật**: mở ứng dụng một lần, tắt mạng, mở lại. Nếu không có service worker, ứng dụng vẫn chạy nhưng không dùng được ngoại tuyến.
 - Nội dung ở trạng thái "đã đối chiếu", **chưa được người học duyệt**. Số trang là vị trí thuật ngữ xuất hiện, có thể rộng hơn đoạn trình bày chính.
 
 ## 4. Thông tin nhiễu đã loại
