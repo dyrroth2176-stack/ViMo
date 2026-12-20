@@ -617,7 +617,8 @@ function viewMe() {
     const v = $("#key").value.trim();
     if (!v) return toast("Chưa nhập key.");
     const pv = PROVIDERS[store.settings().provider];
-    if (!pv.keyRe.test(v)) return toast(`Key ${store.settings().provider === "gemini" ? "Gemini thường bắt đầu bằng AIza" : "Claude thường bắt đầu bằng sk-ant-"}.`);
+    // Chỉ cảnh báo khi định dạng lạ, không chặn: nhà cung cấp có thể đổi định dạng key.
+    if (!pv.keyRe.test(v) && !confirm(`Key này không giống định dạng thường gặp (${pv.keyHint}). Vẫn lưu?`)) return;
     store.setApiKey(v); $("#key").value = ""; toast("Đã lưu API key trên thiết bị."); viewMe();
   };
   const dk = $("#delKey"); if (dk) dk.onclick = () => { store.setApiKey(""); toast("Đã xóa API key."); viewMe(); };

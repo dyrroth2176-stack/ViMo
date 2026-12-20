@@ -81,7 +81,7 @@ const GRADE_TASK = "\n\nNHIỆM VỤ HIỆN TẠI: chấm bài tự luận theo 
 
 export const PROVIDERS = {
   claude: { name: "Claude (Anthropic)", keyHint: "sk-ant-…", keyRe: /^sk-ant-/, keyUrl: "https://platform.claude.com/settings/keys" },
-  gemini: { name: "Gemini (Google) – có gói miễn phí", keyHint: "AIza…", keyRe: /^AIza/, keyUrl: "https://aistudio.google.com/apikey" },
+  gemini: { name: "Gemini (Google) – có gói miễn phí", keyHint: "AQ.… hoặc AIza…", keyRe: /^(AQ\.|AIza)/, keyUrl: "https://aistudio.google.com/apikey" },
 };
 export const GEMINI_DEFAULT = "gemini-3.5-flash-lite";
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
@@ -99,6 +99,7 @@ export async function listGeminiModels(apiKey) {
 function geminiError(status, body) {
   if (status === 400 && /API key not valid|API_KEY_INVALID/i.test(body)) return "API key Gemini không hợp lệ. Kiểm tra lại trong Cá nhân → Cài đặt.";
   if (status === 400 && /location is not supported/i.test(body)) return "Gemini API chưa hỗ trợ khu vực của bạn.";
+  if (status === 401) return "Google không chấp nhận key này. Sao chép lại đầy đủ key (bấm biểu tượng sao chép trong AI Studio, không gõ tay), lưu lại rồi thử lần nữa.";
   if (status === 403) return "Key Gemini không có quyền dùng API này (kiểm tra key tạo tại Google AI Studio).";
   if (status === 404) return "Không tìm thấy model Gemini này. Vào Cài đặt → Kiểm tra key để chọn model có sẵn.";
   if (status === 429) return "Đã chạm giới hạn của gói miễn phí Gemini (số lượt mỗi phút hoặc mỗi ngày). Thử lại sau ít phút hoặc ngày mai.";
